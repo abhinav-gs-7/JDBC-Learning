@@ -21,7 +21,7 @@ public class DBConnection {
                 INSERT INTO employees (name, email, salary)
                 VALUES (?, ?, ?)
                 """;
-        String select = "SELECT * FROM employees";
+        String select = "SELECT * FROM employees where salary > ?";
 
         String delete = """
         DELETE FROM employees
@@ -33,12 +33,13 @@ public class DBConnection {
         WHERE id = ?
         """;
         try(Connection connection= DriverManager.getConnection(url,username,password);
-            Statement statement= connection.createStatement();
-            PreparedStatement ps = connection.prepareStatement(insert);
-            Scanner sc = new Scanner(System.in);
-            ResultSet rs=statement.executeQuery(select);
-            PreparedStatement statement1=connection.prepareStatement(delete);
-            PreparedStatement statement2=connection.prepareStatement(update);
+//            Statement statement= connection.createStatement();
+            PreparedStatement ps = connection.prepareStatement(select);
+              Scanner sc = new Scanner(System.in);
+//            ResultSet rs=statement.executeQuery(select);
+//            PreparedStatement statement1=connection.prepareStatement(delete);
+//            PreparedStatement statement2=connection.prepareStatement(update);
+
         )
         {
            // statement.execute(CreateTable);
@@ -52,14 +53,14 @@ public class DBConnection {
 //            statement2.setDouble(1,50000);
 //            statement2.setInt(2,1);
 //            System.out.println(statement2.executeUpdate()+" updated");
-            while (rs.next()){
-                int id=rs.getInt("id");
-                String name=rs.getString("name");
-                String email=rs.getString("email");
-                double salary=rs.getDouble("salary");
-
-                System.out.println(id+" "+name+" "+email+" "+salary);
-            }
+//            while (rs.next()){
+//                int id=rs.getInt("id");
+//                String name=rs.getString("name");
+//                String email=rs.getString("email");
+//                double salary=rs.getDouble("salary");
+//
+//                System.out.println(id+" "+name+" "+email+" "+salary);
+//            }
 //            System.out.print("How many employees ");
 //            int count = sc.nextInt();
 //            sc.nextLine();
@@ -89,6 +90,28 @@ public class DBConnection {
 //           ps.executeBatch();
 //            System.out.println(count+ " Employees inserted successfully");
 
+
+
+            //task ==Modify your query to find employees whose
+            // salary is greater than a value entered through Scanner
+
+            double salary=sc.nextDouble();
+            ps.setDouble(1,salary);
+            try(ResultSet rs=ps.executeQuery()){
+                if (rs.next()){
+                    do{
+                        int id=rs.getInt("id");
+                        String name=rs.getString("name");
+                        String email=rs.getString("email");
+
+                        System.out.println(id+" "+name+" "+email);
+                    }while (rs.next());
+
+                }
+                else {
+                    System.out.println("no one found");
+                }
+            }
         }catch (SQLException e)
         {
             e.printStackTrace();
