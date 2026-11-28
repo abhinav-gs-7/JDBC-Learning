@@ -34,8 +34,8 @@ public class DBConnection {
         """;
         try(Connection connection= DriverManager.getConnection(url,username,password);
 //            Statement statement= connection.createStatement();
-            PreparedStatement ps = connection.prepareStatement(insert);
-              Scanner sc = new Scanner(System.in);
+//            PreparedStatement ps = connection.prepareStatement(insert);
+//              Scanner sc = new Scanner(System.in);
 //            ResultSet rs=statement.executeQuery(select);
 //            PreparedStatement statement1=connection.prepareStatement(delete);
 //            PreparedStatement statement2=connection.prepareStatement(update);
@@ -123,32 +123,85 @@ public class DBConnection {
 //            System.out.println("Employee inserted!");
 //
              //JDBC Transactions
+//            connection.setAutoCommit(false);
+//            String sql= """
+//                        INSERT INTO employees (name, email, salary)
+//                                VALUES (?, ?, ?)
+//                    """;
+//
+//            try(PreparedStatement ps1=connection.prepareStatement(sql)){
+//                ps1.setString(1, "Employee A");
+//                ps1.setString(2, "c@example.com");
+//                ps1.setDouble(3, 30000);
+//                ps1.executeUpdate();
+//
+//                ps1.setString(1, "Employee B");
+//                ps1.setString(2, "c@example.com");
+//                ps1.setDouble(3, 40000);
+//                ps1.executeUpdate();
+//
+//                connection.commit();
+//                System.out.println("Both employees inserted!");
+//
+//            }
+//        catch (SQLException e) {
+//            connection.rollback();
+//            e.printStackTrace();
+//        }
+            //JDBC Savepoints
+//            Imagine you insert three employees:
+//        1. Employee A — successful
+//            2. Employee B — successful
+//            3. Employee C — fails
+//            Previously, rollback() removed everything.
+//
+//            But what if you want to keep Employee A and roll back only Employee B and C?
             connection.setAutoCommit(false);
-            String sql= """
+                        String sql= """
                         INSERT INTO employees (name, email, salary)
                                 VALUES (?, ?, ?)
                     """;
+Savepoint sp=null;
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            try(PreparedStatement ps1=connection.prepareStatement(sql)){
-                ps1.setString(1, "Employee A");
-                ps1.setString(2, "c@example.com");
-                ps1.setDouble(3, 30000);
-                ps1.executeUpdate();
+                // Insert Employee A
+                ps.setString(1, "Employee A");
+                ps.setString(2, "savepoint_a_2026@example.com");
+                ps.setDouble(3, 30000);
+                ps.executeUpdate();
 
-                ps1.setString(1, "Employee B");
-                ps1.setString(2, "c@example.com");
-                ps1.setDouble(3, 40000);
-                ps1.executeUpdate();
+                // Create savepoint
+                sp = connection.setSavepoint("AfterEmployeeA");
 
+                // Insert Employee B
+                ps.setString(1, "Employee B");
+                ps.setString(2, "a@example.com");
+                ps.setDouble(3, 40000);
+                ps.executeUpdate();
+
+
+                // Commit Employee A
                 connection.commit();
-                System.out.println("Both employees inserted!");
 
+            } catch (SQLException e) {
+                if (sp != null) {
+                    connection.rollback(sp);
+                    connection.commit();
+
+                    System.out.println("Rolled back to savepoint!");
+                    System.out.println("Employee A saved!");
+                } else {
+                    connection.rollback();
+                    System.out.println("Entire transaction rolled back!");
+                }
+
+                System.out.println(e.getMessage());
+                e.printStackTrace();
             }
-        catch (SQLException e) {
-            connection.rollback();
-            e.printStackTrace();
-        }
-        }catch (SQLException e)
+
+
+    }
+      catch (SQLException e)
         {
             //Important: PostgreSQL SQLSTATE 23505 means unique_violation.
 
