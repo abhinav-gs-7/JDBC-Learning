@@ -114,13 +114,40 @@ public class DBConnection {
 //            }
 
             //SQL ExceptionHanding
-            ps.setString(1, "Abhi");
-            ps.setString(2, "existing@email.com");
-            ps.setDouble(3, 50000);
+//            ps.setString(1, "Abhi");
+//            ps.setString(2, "existing@email.com");
+//            ps.setDouble(3, 50000);
+//
+//            ps.executeUpdate();
+//
+//            System.out.println("Employee inserted!");
+//
+             //JDBC Transactions
+            connection.setAutoCommit(false);
+            String sql= """
+                        INSERT INTO employees (name, email, salary)
+                                VALUES (?, ?, ?)
+                    """;
 
-            ps.executeUpdate();
+            try(PreparedStatement ps1=connection.prepareStatement(sql)){
+                ps1.setString(1, "Employee A");
+                ps1.setString(2, "c@example.com");
+                ps1.setDouble(3, 30000);
+                ps1.executeUpdate();
 
-            System.out.println("Employee inserted!");
+                ps1.setString(1, "Employee B");
+                ps1.setString(2, "c@example.com");
+                ps1.setDouble(3, 40000);
+                ps1.executeUpdate();
+
+                connection.commit();
+                System.out.println("Both employees inserted!");
+
+            }
+        catch (SQLException e) {
+            connection.rollback();
+            e.printStackTrace();
+        }
         }catch (SQLException e)
         {
             //Important: PostgreSQL SQLSTATE 23505 means unique_violation.
