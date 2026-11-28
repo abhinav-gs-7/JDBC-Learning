@@ -34,7 +34,7 @@ public class DBConnection {
         """;
         try(Connection connection= DriverManager.getConnection(url,username,password);
 //            Statement statement= connection.createStatement();
-            PreparedStatement ps = connection.prepareStatement(select);
+            PreparedStatement ps = connection.prepareStatement(insert);
               Scanner sc = new Scanner(System.in);
 //            ResultSet rs=statement.executeQuery(select);
 //            PreparedStatement statement1=connection.prepareStatement(delete);
@@ -95,26 +95,44 @@ public class DBConnection {
             //task ==Modify your query to find employees whose
             // salary is greater than a value entered through Scanner
 
-            double salary=sc.nextDouble();
-            ps.setDouble(1,salary);
-            try(ResultSet rs=ps.executeQuery()){
-                if (rs.next()){
-                    do{
-                        int id=rs.getInt("id");
-                        String name=rs.getString("name");
-                        String email=rs.getString("email");
+//            double salary=sc.nextDouble();
+//            ps.setDouble(1,salary);
+//            try(ResultSet rs=ps.executeQuery()){
+//                if (rs.next()){
+//                    do{
+//                        int id=rs.getInt("id");
+//                        String name=rs.getString("name");
+//                        String email=rs.getString("email");
+//
+//                        System.out.println(id+" "+name+" "+email);
+//                    }while (rs.next());
+//
+//                }
+//                else {
+//                    System.out.println("no one found");
+//                }
+//            }
 
-                        System.out.println(id+" "+name+" "+email);
-                    }while (rs.next());
+            //SQL ExceptionHanding
+            ps.setString(1, "Abhi");
+            ps.setString(2, "existing@email.com");
+            ps.setDouble(3, 50000);
 
-                }
-                else {
-                    System.out.println("no one found");
-                }
-            }
+            ps.executeUpdate();
+
+            System.out.println("Employee inserted!");
         }catch (SQLException e)
         {
-            e.printStackTrace();
+            //Important: PostgreSQL SQLSTATE 23505 means unique_violation.
+
+            if("23505".equals(e.getSQLState())){
+                System.out.println("Email already Exists!");
+
+            }
+            else{
+                System.out.println("Error :" +e.getMessage());
+            }
+            System.out.println("Error: "+e.getMessage());
         }
 
     }
