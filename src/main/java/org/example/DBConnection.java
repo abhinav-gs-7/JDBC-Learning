@@ -1,0 +1,98 @@
+package example;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class DBConnection {
+    static void main(String[] args) {
+        String url="jdbc:postgresql://localhost:5432/jdbc";
+        String username="postgres";
+        String password="Password";
+
+        String CreateTable="""
+                CREATE TABLE IF NOT EXISTS employees (
+                    id int generated always as identity primary key,
+                    name VARCHAR(100) NOT NULL,
+                    email VARCHAR(150) UNIQUE,
+                    salary NUMERIC(10, 2)
+                )
+        """;
+        String insert="""
+                INSERT INTO employees (name, email, salary)
+                VALUES (?, ?, ?)
+                """;
+        String select = "SELECT * FROM employees";
+
+        String delete = """
+        DELETE FROM employees
+        WHERE id = ?
+        """;
+        String update = """
+        UPDATE employees
+        SET salary = ?
+        WHERE id = ?
+        """;
+        try(Connection connection= DriverManager.getConnection(url,username,password);
+            Statement statement= connection.createStatement();
+            PreparedStatement ps = connection.prepareStatement(insert);
+            Scanner sc = new Scanner(System.in);
+            ResultSet rs=statement.executeQuery(select);
+            PreparedStatement statement1=connection.prepareStatement(delete);
+            PreparedStatement statement2=connection.prepareStatement(update);
+        )
+        {
+           // statement.execute(CreateTable);
+
+//            for(int i=2;i<5;i++){
+//                statement1.setInt(1,i);
+//                statement1.addBatch();
+//            }
+//            statement1.executeBatch();
+//            System.out.println(3+"rows deleted ");
+//            statement2.setDouble(1,50000);
+//            statement2.setInt(2,1);
+//            System.out.println(statement2.executeUpdate()+" updated");
+            while (rs.next()){
+                int id=rs.getInt("id");
+                String name=rs.getString("name");
+                String email=rs.getString("email");
+                double salary=rs.getDouble("salary");
+
+                System.out.println(id+" "+name+" "+email+" "+salary);
+            }
+//            System.out.print("How many employees ");
+//            int count = sc.nextInt();
+//            sc.nextLine();
+//
+//            for (int i = 0; i < count; i++) {
+//
+//                System.out.println("\nEnter employee " + i+1 + " details:");
+//
+//                System.out.print("Name: ");
+//                String name = sc.nextLine();
+//
+//                System.out.print("Email: ");
+//                String email = sc.nextLine();
+//
+//                System.out.print("Salary: ");
+//                double salary = sc.nextDouble();
+//                sc.nextLine();
+//
+//                ps.setString(1, name);
+//                ps.setString(2, email);
+//                ps.setDouble(3, salary);
+//
+//               // ps.executeUpdate(); //or
+//                ps.addBatch();
+//
+//            }
+//           ps.executeBatch();
+//            System.out.println(count+ " Employees inserted successfully");
+
+        }catch (SQLException e)
+        {
+            e.printStackTrace();
+        }
+
+    }
+}
